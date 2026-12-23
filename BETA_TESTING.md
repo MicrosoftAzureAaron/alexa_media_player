@@ -42,7 +42,7 @@ The upstream lockfile and dependency requirements are unchanged.
 Exact test commands (from the checkout root):
 
 ```text
-python -m pip install . pytest-homeassistant-custom-component==0.13.375
+python -m pip install . pytest-homeassistant-custom-component==0.13.375 async-timeout==5.0.1
 python -m pytest -q tests/test_services_edges.py tests/test_service_permissions.py --cov=custom_components.alexa_media.services --cov-report=term-missing
 python -m pytest -q tests/test_alarm_services.py tests/test_update_alarm.py tests/test_service_permissions.py --cov=custom_components.alexa_media.services --cov-report=term-missing
 python -m pytest -q --timeout=9 -n 2 --cov=custom_components.alexa_media --cov-report=term-missing --cov-fail-under=95 tests
@@ -56,8 +56,12 @@ Local native collection was attempted before dependency installation. After
 restoring dependencies into a dedicated environment, the standard Home Assistant
 pytest plugin is blocked on Windows by its Unix-only `fcntl` import.
 Python syntax checks, focused formatting and import-order checks passed.
-Full Linux test results and pre-commit results are pending; consult the fork's
-workflow runs rather than assuming success.
+The first Linux run identified a missing pre-existing `async_timeout` import;
+the fork-only setup now supplies that test prerequisite explicitly.
+Full Linux test results are pending; consult the fork's workflow runs rather
+than assuming success. Full pre-commit was attempted: Python checks passed,
+but baseline formatting and Windows newline checks prevented a clean full run.
+Unrelated formatter changes were discarded.
 
 ## Seven-day observation: pending, not started
 
