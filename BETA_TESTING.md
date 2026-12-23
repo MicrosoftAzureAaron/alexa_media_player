@@ -48,6 +48,8 @@ declared dependencies plus its pre-existing `async_timeout` prerequisite.
 They import every top-level integration Python module without starting Home
 Assistant, contacting an Alexa account, or mounting any configuration. Check
 the corresponding workflow jobs for each pinned commit's import results.
+The probe imports the Home Assistant package first, as the real host does,
+so its HTTPX alias is installed before AlexaPy imports HTTPX.
 
 Exact test commands (from the checkout root):
 

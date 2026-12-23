@@ -32,7 +32,7 @@ jobs:
           python -m pip install -c "$constraints" . "homeassistant==$HA_VERSION" async-timeout
       - name: Import all integration modules without starting Home Assistant
         run: |
-          python -c "import importlib; from pathlib import Path; files=sorted(Path('custom_components/alexa_media').glob('*.py')); modules=['custom_components.alexa_media' if p.stem == '__init__' else 'custom_components.alexa_media.' + p.stem for p in files]; [importlib.import_module(name) for name in modules]; print('Imported', len(modules), 'integration modules')"
+          python -c "import homeassistant; import importlib; from pathlib import Path; files=sorted(Path('custom_components/alexa_media').glob('*.py')); modules=['custom_components.alexa_media' if p.stem == '__init__' else 'custom_components.alexa_media.' + p.stem for p in files]; [importlib.import_module(name) for name in modules]; print('Imported', len(modules), 'integration modules')"
   native:
     runs-on: ubuntu-latest
     timeout-minutes: 20
