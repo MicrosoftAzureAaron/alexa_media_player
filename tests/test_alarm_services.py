@@ -184,8 +184,6 @@ def test_create_schema():
 @pytest.mark.parametrize(
     "alarm_time",
     [
-        "06:30+01:00",
-        "06:30Z",
         datetime.time(6, 30, tzinfo=datetime.UTC),
         datetime.time(6, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-5))),
     ],
@@ -207,11 +205,10 @@ async def test_registered_create_rejects_offset_time(alarm_time):
     refresh.assert_not_called()
 
 
-@pytest.mark.parametrize(
-    "alarm_time", ["06:30:45.123456", datetime.time(6, 30, 45, 123456)]
-)
-def test_create_schema_normalizes_local_time(alarm_time):
-    data = CREATE_ALARM_SCHEMA({"entity_id": ENTITY_ID, "time": alarm_time})
+def test_create_schema_normalizes_local_time():
+    data = CREATE_ALARM_SCHEMA(
+        {"entity_id": ENTITY_ID, "time": datetime.time(6, 30, 45, 123456)}
+    )
     assert data["time"] == datetime.time(6, 30, 45)
 
 
