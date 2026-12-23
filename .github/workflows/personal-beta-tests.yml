@@ -1,0 +1,60 @@
+name: Personal beta tests
+
+on:
+  push:
+    branches:
+      - "personal-beta/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: fix/history-read-failures
+            tests: tests/test_services_edges.py tests/test_service_permissions.py
+            regression: handles_account_errors or partial_failure_preserves_state_and_recovers
+          - ref: fix/create-alarm-local-time
+            tests: tests/test_alarm_services.py tests/test_update_alarm.py tests/test_service_permissions.py
+            regression: registered_create_rejects_offset_time or create_schema_normalizes_local_time
+          - ref: personal-beta/5.27.1b1
+            tests: tests
+            regression: ""
+    name: Native tests (${{ matrix.ref }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install native test dependencies
+        run: python -m pip install . pytest-homeassistant-custom-component==0.13.375
+      - name: Require regressions on original service implementation
+        if: matrix.regression != ''
+        env:
+          TEST_FILES: ${{ matrix.tests }}
+          REGRESSION: ${{ matrix.regression }}
+        run: |
+          git show v5.27.0:custom_components/alexa_media/services.py > custom_components/alexa_media/services.py
+          set +e
+          python -m pytest -q $TEST_FILES -k "$REGRESSION"
+          result=$?
+          set -e
+          git restore custom_components/alexa_media/services.py
+          test "$result" -eq 1
+      - name: Run focused native tests
+        if: matrix.regression != ''
+        env:
+          TEST_FILES: ${{ matrix.tests }}
+        run: python -m pytest -q $TEST_FILES --cov=custom_components.alexa_media.services --cov-report=term-missing
+      - name: Run full native suite
+        if: matrix.regression == ''
+        run: python -m pytest -q --timeout=9 -n 2 --cov=custom_components.alexa_media --cov-report=term-missing --cov-fail-under=95 tests

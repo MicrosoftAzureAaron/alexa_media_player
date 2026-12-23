@@ -1,0 +1,78 @@
+# Personal beta 5.27.1b1
+
+This limited-maintenance fork is not an upstream release, an official support
+channel, or a promise of future updates. The Alexa API is unofficial and can
+change without notice. Do not treat successful unit tests as live-service proof.
+
+## Base and isolated changes
+
+Base: upstream v5.27.0, commit
+`fcffcdf29f6e542672b9a74fad9c90b3976a4071` (also upstream dev when checked).
+No unrelated development changes are included.
+
+| Purpose | Branch | Original fix commit | Beta cherry-pick |
+| --- | --- | --- | --- |
+| Upstream-target history fix | `fix/history-read-failures` | `e8d6527` | `c5a3250` |
+| Upstream-target alarm fix | `fix/create-alarm-local-time` | `6514ae8` | `21f764d` |
+| Personal aggregate | `personal-beta/5.27.1b1` | Both fixes above | Version, documentation and fork-only test workflow |
+
+The upstream-target branches remain independent of each other and contain no
+beta version or maintenance disclaimer. No upstream issue or PR was submitted.
+Bounded duplicate searches found no exact match. The existing malformed Echo
+timezone PR #3915 handles a different issue than offset-aware service inputs.
+Closed history issue #2982 concerns a different release regression.
+
+History updates are atomic across account reads: any caught read exception
+preserves the prior records and returns false from the handler, while login
+errors still request reauthentication and cancellation still propagates.
+Successful empty reads retain their existing clearing behavior. This service
+does not provide a response payload; the handler's boolean is not a new
+Home Assistant response contract.
+
+Alarm creation reuses the existing update-alarm local-time validator. It rejects
+timezone-bearing inputs before scheduling and removes fractional seconds.
+
+## Automated validation
+
+The fork-only `Personal beta tests` workflow uses Python 3.14, the native test
+files and `pytest-homeassistant-custom-component==0.13.375` with its matching
+Home Assistant dependency. It tests each independent fix branch and the aggregate.
+The upstream lockfile and dependency requirements are unchanged.
+
+Exact test commands (from the checkout root):
+
+```text
+python -m pip install . pytest-homeassistant-custom-component==0.13.375
+python -m pytest -q tests/test_services_edges.py tests/test_service_permissions.py --cov=custom_components.alexa_media.services --cov-report=term-missing
+python -m pytest -q tests/test_alarm_services.py tests/test_update_alarm.py tests/test_service_permissions.py --cov=custom_components.alexa_media.services --cov-report=term-missing
+python -m pytest -q --timeout=9 -n 2 --cov=custom_components.alexa_media --cov-report=term-missing --cov-fail-under=95 tests
+```
+
+Independent-branch jobs also run the new regressions against the original
+v5.27.0 service implementation and require assertion failures, then restore the
+fixed implementation before the normal test run.
+
+Local native collection was attempted before dependency installation. After
+restoring dependencies into a dedicated environment, the standard Home Assistant
+pytest plugin is blocked on Windows by its Unix-only `fcntl` import.
+Python syntax checks, focused formatting and import-order checks passed.
+Full Linux test results and pre-commit results are pending; consult the fork's
+workflow runs rather than assuming success.
+
+## Seven-day observation: pending, not started
+
+No live Home Assistant installation, device, account credentials, or private
+history was used for this implementation. Installation and live observations
+have not been performed. There is no seven-day reliability evidence yet.
+
+Before any optional installation, take a configuration backup and retain the
+upstream v5.27.0 files for rollback. Install only the integration files from the
+chosen beta ref; do not copy the development environment or test credentials.
+After a restart, verify the displayed integration version.
+
+If a beta is installed voluntarily, record the actual start and end times,
+normal successful history reads, recovery after an observed read failure,
+normal local alarm creation and editing, and any authentication or scheduling
+regressions. Do not deliberately disrupt an account or create unwanted alarms.
+Roll back if regressions appear. Seven elapsed days without recorded checks
+would not establish success. Do not publish private histories or device details.

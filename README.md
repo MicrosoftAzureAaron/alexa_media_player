@@ -1,3 +1,8 @@
+> **Personal beta, limited maintenance:** This fork is not an upstream release.
+> It contains two isolated fixes on v5.27.0 and carries no ongoing support or
+> compatibility guarantee. Automated checks do not prove live reliability.
+> The seven-day observation period is pending. See [BETA_TESTING.md](BETA_TESTING.md).
+
 [![Validate](https://github.com/alandtse/alexa_media_player/actions/workflows/validate.yaml/badge.svg)](https://github.com/alandtse/alexa_media_player/actions/workflows/validate.yaml)
 ![semantic_release](https://github.com/alandtse/alexa_media_player/workflows/semantic_release/badge.svg)
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
