@@ -182,6 +182,41 @@ def test_create_schema():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
+    "alarm_time",
+    [
+        "06:30+01:00",
+        "06:30Z",
+        datetime.time(6, 30, tzinfo=datetime.UTC),
+        datetime.time(6, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-5))),
+    ],
+)
+async def test_registered_create_rejects_offset_time(alarm_time):
+    services, _, refresh = make_services()
+    await services.register()
+    schema = next(
+        kwargs["schema"]
+        for args, kwargs in services.hass.services.async_register.call_args_list
+        if args[1] == "create_alarm"
+    )
+    with (
+        patch.object(AlexaAPI, "create_alarm") as create,
+        pytest.raises(vol.Invalid, match="local alarm time without a timezone"),
+    ):
+        schema({"entity_id": ENTITY_ID, "time": alarm_time})
+    create.assert_not_awaited()
+    refresh.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "alarm_time", ["06:30:45.123456", datetime.time(6, 30, 45, 123456)]
+)
+def test_create_schema_normalizes_local_time(alarm_time):
+    data = CREATE_ALARM_SCHEMA({"entity_id": ENTITY_ID, "time": alarm_time})
+    assert data["time"] == datetime.time(6, 30, 45)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
     ("days", "when", "recurrence"),
     [
         ([], "2026-10-21T06:30:00", None),
