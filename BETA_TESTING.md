@@ -45,7 +45,7 @@ Exact test commands (from the checkout root):
 ```text
 python -m pip install --no-deps homeassistant==2026.10.4
 constraints=$(python -c "from importlib.metadata import distribution; print(distribution('homeassistant').locate_file('homeassistant/package_constraints.txt'))")
-python -m pip install -c "$constraints" . pytest-homeassistant-custom-component==0.13.375 async-timeout==5.0.1
+python -m pip install -c "$constraints" . pytest-homeassistant-custom-component==0.13.375 async-timeout
 python -m pytest -q tests/test_services_edges.py tests/test_service_permissions.py --cov=custom_components.alexa_media.services --cov-report=term-missing
 python -m pytest -q tests/test_alarm_services.py tests/test_update_alarm.py tests/test_service_permissions.py --cov=custom_components.alexa_media.services --cov-report=term-missing
 python -m pytest -q --timeout=9 -n 2 --cov=custom_components.alexa_media --cov-report=term-missing --cov-fail-under=95 tests

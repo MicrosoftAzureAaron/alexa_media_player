@@ -42,7 +42,7 @@ jobs:
         run: |
           python -m pip install --no-deps homeassistant==2026.10.4
           constraints=$(python -c "from importlib.metadata import distribution; print(distribution('homeassistant').locate_file('homeassistant/package_constraints.txt'))")
-          python -m pip install -c "$constraints" . pytest-homeassistant-custom-component==0.13.375 async-timeout==5.0.1
+          python -m pip install -c "$constraints" . pytest-homeassistant-custom-component==0.13.375 async-timeout
       - name: Require regressions on original service implementation
         if: matrix.regression != ''
         env:
