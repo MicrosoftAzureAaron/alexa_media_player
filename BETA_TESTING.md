@@ -10,11 +10,11 @@ Base: upstream v5.27.0, commit
 `fcffcdf29f6e542672b9a74fad9c90b3976a4071` (also upstream dev when checked).
 No unrelated development changes are included.
 
-| Purpose                     | Branch                        | Original fix commit | Beta cherry-pick                                   |
-| --------------------------- | ----------------------------- | ------------------- | -------------------------------------------------- |
-| Upstream-target history fix | `fix/history-read-failures`   | `e8d6527`           | `c5a3250`                                          |
-| Upstream-target alarm fix   | `fix/create-alarm-local-time` | `6514ae8`           | `21f764d`                                          |
-| Personal aggregate          | `personal-beta/5.27.1b1`      | Both fixes above    | Version, documentation and fork-only test workflow |
+| Purpose                     | Branch                        | Original fix commit  | Beta cherry-pick                                   |
+| --------------------------- | ----------------------------- | -------------------- | -------------------------------------------------- |
+| Upstream-target history fix | `fix/history-read-failures`   | `e8d6527`, `59aab54` | `c5a3250`, `cbdf7d5`                               |
+| Upstream-target alarm fix   | `fix/create-alarm-local-time` | `6514ae8`, `81e20e7` | `21f764d`, `85623ec`                               |
+| Personal aggregate          | `personal-beta/5.27.1b1`      | Both fixes above     | Version, documentation and fork-only test workflow |
 
 The upstream-target branches remain independent of each other and contain no
 beta version or maintenance disclaimer. No upstream issue or PR was submitted.
@@ -23,11 +23,13 @@ timezone PR #3915 handles a different issue than offset-aware service inputs.
 Closed history issue #2982 concerns a different release regression.
 
 History updates are atomic across account reads: any caught read exception
-preserves the prior records and returns false from the handler, while login
-errors still request reauthentication and cancellation still propagates.
+preserves the prior records and raises `HomeAssistantError` through the registered
+service handler, while login errors still request reauthentication and
+cancellation still propagates.
 Successful empty reads retain their existing clearing behavior. This service
-does not provide a response payload; the handler's boolean is not a new
-Home Assistant response contract.
+does not provide a response payload. Failure is surfaced as a service exception,
+not as a discarded boolean return. A regression test uses the real blocking
+Home Assistant service call and asserts both the exception and preserved state.
 
 Alarm creation reuses the existing update-alarm local-time validator. It rejects
 timezone-bearing inputs before scheduling and removes fractional seconds.
@@ -52,7 +54,7 @@ python -m pytest -q --timeout=9 -n 2 --cov=custom_components.alexa_media --cov-r
 ```
 
 Independent-branch jobs also run the new regressions against the original
-v5.27.0 service implementation and require five history or six alarm assertion
+v5.27.0 service implementation and require six history or three alarm assertion
 failures, with zero JUnit errors, then restore the fixed implementation before
 the normal test run. Fixture/setup errors do not count as regression evidence.
 

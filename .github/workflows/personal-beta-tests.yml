@@ -19,12 +19,12 @@ jobs:
         include:
           - ref: fix/history-read-failures
             tests: tests/test_services_edges.py tests/test_service_permissions.py
-            regression: handles_account_errors or partial_failure_preserves_state_and_recovers
-            expected_failures: 5
+            regression: handles_account_errors or partial_failure_preserves_state_and_recovers or registered_history_failure
+            expected_failures: 6
           - ref: fix/create-alarm-local-time
             tests: tests/test_alarm_services.py tests/test_update_alarm.py tests/test_service_permissions.py
             regression: registered_create_rejects_offset_time or create_schema_normalizes_local_time
-            expected_failures: 6
+            expected_failures: 3
           - ref: personal-beta/5.27.1b1
             tests: tests
             regression: ""
