@@ -108,6 +108,10 @@ change event.
 
 ## Editing an active alarm
 
+Both `create_alarm` and `update_alarm` accept local wall-clock times in the
+Echo's timezone, without a UTC offset or timezone suffix. Fractional seconds
+are discarded.
+
 Use the alarm's ID or notification index from the next-alarm sensor's
 `sorted_all` attribute. The service checks control permission on the selected
 Echo and preserves the alarm's tone or music asset, including radio stations.

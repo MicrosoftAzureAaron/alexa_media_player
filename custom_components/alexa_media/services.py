@@ -169,7 +169,7 @@ UPDATE_ALARM_SCHEMA = vol.Schema(
 CREATE_ALARM_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ENTITY_ID): cv.entity_id,
-        vol.Required(ATTR_TIME): cv.time,
+        vol.Required(ATTR_TIME): local_alarm_time,
         vol.Optional(ATTR_DAYS, default=[]): vol.All(
             cv.ensure_list, [vol.In(ALARM_DAY_OPTIONS)]
         ),
