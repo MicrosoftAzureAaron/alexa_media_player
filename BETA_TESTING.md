@@ -94,11 +94,31 @@ formatting and Windows newline checks prevented a clean full run. Unrelated
 formatter changes were discarded. Standard Windows native tests remain blocked
 by the Unix-only `fcntl` import; Linux results above are the native-test evidence.
 
-## Seven-day observation: pending, not started
+## Seven-day observation: in progress, not completed
 
 No live Home Assistant installation, device, account credentials, or private
-history was used for this implementation. Installation and live observations
-have not been performed. There is no seven-day reliability evidence yet.
+history was used for the implementation tests above. A subsequent, separately
+backed-up operator installation is recorded here; it does not turn those tests
+into live-service proof. There is no seven-day reliability result yet.
+
+- Pinned installed source: `ff5cb32dceb6e33a8d68057265e2ff3aa28573a1`,
+  version `5.27.1b1`, retaining `alexapy 1.40.2`.
+- The [final pinned CI](https://github.com/MicrosoftAzureAaron/alexa_media_player/actions/runs/51459181420)
+  passed all five jobs, including the independent branches, aggregate native
+  suite and both HA import-compatibility jobs.
+- All 31 component modules also imported in the actual HA 2026.12.3 runtime
+  before activation, without starting an HA instance or contacting an account.
+- Files were swapped while HA was stopped; HA restarted at
+  **2026-12-23 23:08:39 UTC**.
+- Conservative observation start: **2026-12-23 23:09:32 UTC**. The entry
+  loaded, and config-entry/entity/device identities, user settings and stored
+  options matched the private pre-beta snapshot.
+- This is a manual pinned beta. Marketplace retains upstream ownership; its
+  updates can overwrite the beta. No account/config entry was removed.
+- Earliest possible full 168-hour endpoint: **2026-12-30 23:09:32 UTC**,
+  subject to uninterrupted observation of this runtime build.
+- Actual end, live history/alarm path evidence, elapsed reliability result
+  and human review remain **PENDING**. No alarms were created for testing.
 
 Before any optional installation, take a configuration backup and retain the
 upstream v5.27.0 files for rollback. Install only the integration files from the
