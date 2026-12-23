@@ -42,6 +42,13 @@ Home Assistant dependency and bundled package constraints. It tests each
 independent fix branch and the aggregate.
 The upstream lockfile and dependency requirements are unchanged.
 
+Separate import-only jobs use clean Python 3.14 environments with Home Assistant
+2026.11.0 and 2026.12.2, each version's bundled constraints, and the integration's
+declared dependencies plus its pre-existing `async_timeout` prerequisite.
+They import every top-level integration Python module without starting Home
+Assistant, contacting an Alexa account, or mounting any configuration. Check
+the corresponding workflow jobs for each pinned commit's import results.
+
 Exact test commands (from the checkout root):
 
 ```text
@@ -66,10 +73,24 @@ Initial Linux runs identified a missing pre-existing `async_timeout` import
 and an incompatible unconstrained Bluetooth dependency in test fixtures.
 The fork-only setup now supplies the missing prerequisite and uses Home
 Assistant's bundled constraints.
-Full Linux test results are pending; consult the fork's workflow runs rather
-than assuming success. Full pre-commit was attempted: Python checks passed,
-but baseline formatting and Windows newline checks prevented a clean full run.
-Unrelated formatter changes were discarded.
+Verified Linux run:
+[51457906839](https://github.com/MicrosoftAzureAaron/alexa_media_player/actions/runs/51457906839),
+testing aggregate commit `8d9e6ef13140870d7f5539c42bea12a9f7553c18`:
+
+- Independent history branch: 90 passed; the original service implementation
+  produced six expected assertion failures and zero JUnit errors.
+- Independent alarm branch: 199 passed; the original service implementation
+  produced three expected assertion failures and zero JUnit errors.
+- Aggregate: 2,337 passed, no skips; coverage 99.25%, exceeding the 95% floor.
+  `services.py` covered 921 of 924 statements.
+- Pinned local Black, isort, Bandit and spelling checks passed. New beta
+  documentation and workflow formatting and workflow YAML lint passed.
+
+The result-recording and import-check update changes no integration files;
+they are identical to the tested commit. Full pre-commit was attempted, but inherited
+formatting and Windows newline checks prevented a clean full run. Unrelated
+formatter changes were discarded. Standard Windows native tests remain blocked
+by the Unix-only `fcntl` import; Linux results above are the native-test evidence.
 
 ## Seven-day observation: pending, not started
 
